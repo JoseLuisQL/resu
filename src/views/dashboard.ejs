@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Dashboard</h1>
+    <p class="text-muted mb-0">Monitoreo de publicaciones del MINSA y deteccion de alertas sobre VPH.</p>
+  </div>
+  <form method="post" action="/scan/run">
+    <button class="btn btn-primary" type="submit">Ejecutar escaneo</button>
+  </form>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Total documentos</div><div class="display-6"><%= stats.totalDocuments %></div></div></div></div>
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Nuevos hoy</div><div class="display-6"><%= stats.newToday %></div></div></div></div>
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Relevantes</div><div class="display-6 text-danger"><%= stats.relevantDocuments %></div></div></div></div>
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Alertas nuevas</div><div class="display-6 text-warning"><%= stats.unreadAlerts %></div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Documentos relevantes recientes</h2>
+        <% if (latestRelevant.length === 0) { %>
+          <p class="text-muted mb-0">Todavia no se detectaron documentos relevantes.</p>
+        <% } else { %>
+          <div class="list-group list-group-flush">
+            <% latestRelevant.forEach((document) => { %>
+              <div class="list-group-item px-0">
+                <div class="d-flex justify-content-between gap-3">
+                  <div>
+                    <div class="fw-semibold"><%= document.title %></div>
+                    <div class="small text-muted"><%= document.published_at || 'Sin fecha' %></div>
+                    <div class="small"><%= document.summary || 'Sin resumen' %></div>
+                  </div>
+                  <div class="text-end">
+                    <a class="btn btn-sm btn-outline-primary mb-2" href="<%= document.detail_url %>" target="_blank" rel="noreferrer">Detalle</a>
+                    <% if (document.pdf_url) { %><a class="btn btn-sm btn-outline-secondary" href="<%= document.pdf_url %>" target="_blank" rel="noreferrer">PDF</a><% } %>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Estado del sistema</h2>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item px-0"><strong>Fuente:</strong> <a href="<%= sourceUrl %>" target="_blank" rel="noreferrer">MINSA normas legales</a></li>
+          <li class="list-group-item px-0"><strong>Ultimo escaneo:</strong> <%= latestScan?.finished_at || 'Aun no ejecutado' %></li>
+          <li class="list-group-item px-0"><strong>Estado:</strong> <%= latestScan?.status || 'pendiente' %></li>
+          <li class="list-group-item px-0"><strong>Nuevos en ultimo escaneo:</strong> <%= latestScan?.new_count || 0 %></li>
+          <li class="list-group-item px-0"><strong>Relevantes en ultimo escaneo:</strong> <%= latestScan?.relevant_count || 0 %></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

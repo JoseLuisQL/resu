@@ -1,0 +1,42 @@
+<%- include('partials/header') %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Alertas</h1>
+    <p class="text-muted mb-0">Publicaciones detectadas como potencialmente relacionadas con VPH.</p>
+  </div>
+</div>
+<div class="row g-3">
+  <% if (alerts.length === 0) { %>
+    <div class="col-12"><div class="alert alert-light border">Aun no hay alertas registradas.</div></div>
+  <% } %>
+  <% alerts.forEach((alert) => { const keywords = JSON.parse(alert.matched_keywords || '[]'); %>
+    <div class="col-12">
+      <div class="card shadow-sm border-<%= alert.status === 'new' ? 'warning' : 'light' %>">
+        <div class="card-body">
+          <div class="d-flex justify-content-between gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge <%= alert.status === 'new' ? 'text-bg-warning' : 'text-bg-secondary' %>"><%= alert.status %></span>
+                <span class="text-muted small"><%= alert.created_at %></span>
+              </div>
+              <h2 class="h5"><%= alert.title %></h2>
+              <p class="mb-2"><%= alert.message %></p>
+              <div class="small text-muted">Fecha publicacion: <%= alert.published_at || 'Sin fecha' %></div>
+              <div class="small text-muted">Keywords: <%= keywords.length ? keywords.join(', ') : 'Sin keywords' %></div>
+            </div>
+            <div class="text-end">
+              <a class="btn btn-sm btn-outline-primary mb-2" href="<%= alert.detail_url %>" target="_blank" rel="noreferrer">Detalle</a>
+              <% if (alert.pdf_url) { %><a class="btn btn-sm btn-outline-secondary d-block mb-2" href="<%= alert.pdf_url %>" target="_blank" rel="noreferrer">PDF</a><% } %>
+              <% if (alert.status === 'new') { %>
+              <form method="post" action="/alerts/<%= alert.id %>/seen">
+                <button class="btn btn-sm btn-success" type="submit">Marcar vista</button>
+              </form>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

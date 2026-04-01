@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Documentos</h1>
+    <p class="text-muted mb-0">Busqueda y revision de normas almacenadas.</p>
+  </div>
+</div>
+<form class="row g-3 mb-4" method="get" action="/documents">
+  <div class="col-md-6"><input class="form-control" type="text" name="q" value="<%= query %>" placeholder="Buscar por titulo, resumen o keywords"></div>
+  <div class="col-md-3">
+    <select class="form-select" name="relevant">
+      <option value="" <%= relevant === -1 ? 'selected' : '' %>>Todos</option>
+      <option value="1" <%= relevant === 1 ? 'selected' : '' %>>Solo relevantes</option>
+      <option value="0" <%= relevant === 0 ? 'selected' : '' %>>No relevantes</option>
+    </select>
+  </div>
+  <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Filtrar</button></div>
+</form>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Titulo</th><th>Fecha</th><th>Relevancia</th><th>Coincidencias</th><th></th></tr>
+      </thead>
+      <tbody>
+      <% if (documents.length === 0) { %>
+        <tr><td colspan="5" class="text-center text-muted py-4">No hay documentos cargados.</td></tr>
+      <% } %>
+      <% documents.forEach((document) => { const keywords = JSON.parse(document.matched_keywords || '[]'); %>
+        <tr>
+          <td>
+            <div class="fw-semibold"><%= document.title %></div>
+            <div class="small text-muted"><%= document.summary || 'Sin resumen' %></div>
+          </td>
+          <td><%= document.published_at || 'Sin fecha' %></td>
+          <td><span class="badge <%= document.is_relevant ? 'text-bg-danger' : 'text-bg-secondary' %>"><%= document.is_relevant ? 'Relevante' : 'Normal' %></span><div class="small text-muted">Score: <%= document.relevance_score %></div></td>
+          <td><%= keywords.length ? keywords.join(', ') : 'Sin coincidencias' %></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="<%= document.detail_url %>" target="_blank" rel="noreferrer">Detalle</a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('partials/footer') %>
